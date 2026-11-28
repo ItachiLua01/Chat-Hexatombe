@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0000"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/macabra"
+            android:letterSpacing="0.08"
+            android:text="HEXATOMBE"
+            android:textColor="#FF2A2A"
+            android:textSize="38sp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="24dp"
+            android:text="Vínculo em segundo plano: INATIVO"
+            android:textColor="#D98A8A"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etServerUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#C41E3A"
+            android:hint="URL do servidor (ex: https://seu-app.onrender.com)"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="#F5E6E6"
+            android:textColorHint="#7A4444" />
+
+        <EditText
+            android:id="@+id/etRoom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#C41E3A"
+            android:hint="Sala (ex: juan)"
+            android:inputType="text"
+            android:padding="12dp"
+            android:text="intencao"
+            android:textColor="#F5E6E6"
+            android:textColorHint="#7A4444" />
+
+        <Button
+            android:id="@+id/btnOverlayPerm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#3A0000"
+            android:text="1. Permitir Exibir Sobre Outros Apps"
+            android:textColor="#F5E6E6" />
+
+        <Button
+            android:id="@+id/btnStartService"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#C41E3A"
+            android:text="2. Iniciar Vínculo em Segundo Plano"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnStopService"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#1F0808"
+            android:text="Parar Serviço"
+            android:textColor="#D98A8A" />
+
+        <Button
+            android:id="@+id/btnTestOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#520000"
+            android:text="Testar Lua de Sangue Agora (6 → 5)"
+            android:textColor="#FFD6D6" />
+
+    </LinearLayout>
+</ScrollView>
