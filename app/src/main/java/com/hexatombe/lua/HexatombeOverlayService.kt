@@ -126,12 +126,12 @@ class HexatombeOverlayService : Service() {
             gravity = Gravity.CENTER
         }
 
-        view.alpha = 0f
+        view.alpha = 0.12f
         windowManager.addView(view, params)
         currentOverlay = view
 
-        // 1. Fade in suave da Lua de Sangue
-        view.animate().alpha(1f).setDuration(550).start()
+        // 1. Sobe suavemente de opacidade baixa (12%) até 100%
+        view.animate().alpha(1f).setDuration(2000).start()
 
         // 2. Tremor intenso no número antigo
         val shakeX = ObjectAnimator.ofFloat(
@@ -185,15 +185,15 @@ class HexatombeOverlayService : Service() {
             }, 150)
         }, 1800)
 
-        // 4. Desaparecer suavemente após ~4.5s
+        // 4. Desaparecer suavemente até sumir
         mainHandler.postDelayed({
             if (currentOverlay != view) return@postDelayed
             view.animate()
                 .alpha(0f)
-                .setDuration(550)
+                .setDuration(1100)
                 .withEndAction { removeOverlayImmediately() }
                 .start()
-        }, 4400)
+        }, 4000)
     }
 
     private fun removeOverlayImmediately() {
