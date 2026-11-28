@@ -362,6 +362,12 @@ class HexatombeOverlayService : Service() {
     }
 
     private fun removeOverlayImmediately() {
+        try {
+            overlayPlayer?.stop()
+            overlayPlayer?.release()
+        } catch (_: Exception) {}
+        overlayPlayer = null
+
         currentOverlay?.let {
             try { windowManager.removeView(it) } catch (_: Exception) {}
             currentOverlay = null

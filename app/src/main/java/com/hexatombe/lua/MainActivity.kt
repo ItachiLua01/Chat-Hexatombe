@@ -872,7 +872,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Servidor não configurado.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            webChatView.loadUrl("$currentServer/$room")
+            webChatView.loadUrl("$currentServer/$room?user=${Uri.encode(currentUser)}")
             topHeaderBar.visibility = View.GONE
             mainTabsRoot.visibility = View.GONE
             bottomNav.visibility = View.GONE
