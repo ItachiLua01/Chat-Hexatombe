@@ -51,17 +51,33 @@ class RitualCircleView @JvmOverloads constructor(
             invalidate()
         }
 
+    private var customBitmap: Bitmap? = null
+
+    fun setSymbolDrawable(resName: String?) {
+        if (resName.isNullOrBlank()) {
+            customBitmap = null
+        } else {
+            val resId = context.resources.getIdentifier(resName, "drawable", context.packageName)
+            customBitmap = if (resId != 0) {
+                BitmapFactory.decodeResource(resources, resId)
+            } else {
+                null
+            }
+        }
+        invalidate()
+    }
+
     private var tick = 0f
     private val handler = Handler(Looper.getMainLooper())
     private val animRunnable = object : Runnable {
         override fun run() {
-            tick += 0.08f
+            tick += 0.09f
             invalidate()
-            handler.postDelayed(this, 45)
+            handler.postDelayed(this, 40)
         }
     }
 
-    private val sigilBitmaps: Map<RitualElement, Bitmap?> by lazy {
+    private val defaultBitmaps: Map<RitualElement, Bitmap?> by lazy {
         mapOf(
             RitualElement.SANGUE to BitmapFactory.decodeResource(resources, R.drawable.estigma_1),
             RitualElement.CONHECIMENTO to BitmapFactory.decodeResource(resources, R.drawable.estigma_2),
@@ -108,13 +124,13 @@ class RitualCircleView @JvmOverloads constructor(
         super.onDraw(canvas)
         val cx = width / 2f
         val cy = height / 2f
-        val radius = (minOf(width, height) / 2f) * 0.82f
+        val radius = (minOf(width, height) / 2f) * 0.80f
         if (radius <= 0f) return
 
         val baseColor = when (element) {
-            RitualElement.SANGUE -> Color.parseColor("#C41E3A")
+            RitualElement.SANGUE -> Color.parseColor("#D61C38")
             RitualElement.CONHECIMENTO -> Color.parseColor("#FFD24D")
-            RitualElement.MORTE -> Color.parseColor("#6E6E78")
+            RitualElement.MORTE -> Color.parseColor("#757582")
             RitualElement.ENERGIA -> {
                 val colors = listOf(
                     Color.parseColor("#FF3CAC"),
@@ -126,8 +142,8 @@ class RitualCircleView @JvmOverloads constructor(
             RitualElement.MEDO -> Color.parseColor("#00E5FF")
         }
 
-        // 1. Desenha a imagem do símbolo ritualístico inteira tintada na cor do elemento
-        val bmp = sigilBitmaps[element]
+        // 1. Símbolo do ritual selecionado (ou padrão do elemento)
+        val bmp = customBitmap ?: defaultBitmaps[element]
         val imgLeft = (cx - radius).toInt()
         val imgTop = (cy - radius).toInt()
         val imgRight = (cx + radius).toInt()
@@ -136,25 +152,18 @@ class RitualCircleView @JvmOverloads constructor(
 
         if (bmp != null) {
             bitmapPaint.colorFilter = PorterDuffColorFilter(baseColor, PorterDuff.Mode.SRC_IN)
-            bitmapPaint.alpha = if (rounds == 3) 255 else 215
+            bitmapPaint.alpha = if (rounds == 3) 255 else 220
             canvas.drawBitmap(bmp, null, dstRect, bitmapPaint)
         }
 
-        // 2. Oculta as partes ainda não conjuradas com caixas da mesma cor do fundo (#0A0000)
-        // Divisão vertical em 3 terços (1/3 revelado por rodada)
+        // 2. Caixas da cor do fundo ocultando as partes ainda não conjuradas (1/3 por rodada)
         val totalHeight = imgBottom - imgTop
         val revealedBottom = imgTop + ((totalHeight * rounds) / 3f)
         if (rounds < 3) {
-            canvas.drawRect(
-                0f,
-                revealedBottom,
-                width.toFloat(),
-                height.toFloat(),
-                maskPaint
-            )
+            canvas.drawRect(0f, revealedBottom, width.toFloat(), height.toFloat(), maskPaint)
         }
 
-        // 3. Animações do elemento ativo
+        // 3. Animações aprimoradas por elemento
         when (element) {
             RitualElement.SANGUE -> drawBloodEffects(canvas, cx, cy, radius, baseColor)
             RitualElement.CONHECIMENTO -> drawKnowledgeEffects(canvas, cx, cy, radius, baseColor)
@@ -163,8 +172,8 @@ class RitualCircleView @JvmOverloads constructor(
             RitualElement.MEDO -> drawFearEffects(canvas, cx, cy, radius, baseColor)
         }
 
-        // 4. Borda sutil indicando progresso 0/3 -> 3/3
-        ringPaint.color = Color.argb(60, Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor))
+        // 4. Anel de progresso 0/3 -> 3/3
+        ringPaint.color = Color.argb(65, Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor))
         ringPaint.strokeWidth = 4f
         canvas.drawCircle(cx, cy, radius, ringPaint)
 
@@ -181,42 +190,46 @@ class RitualCircleView @JvmOverloads constructor(
     }
 
     private fun drawBloodEffects(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
-        fillPaint.color = Color.argb(110, Color.red(color), Color.green(color), Color.blue(color))
-        fillPaint.maskFilter = BlurMaskFilter(14f, BlurMaskFilter.Blur.NORMAL)
-        val count = 5 + rounds * 3
+        fillPaint.color = Color.argb(125, Color.red(color), Color.green(color), Color.blue(color))
+        fillPaint.maskFilter = BlurMaskFilter(16f, BlurMaskFilter.Blur.NORMAL)
+        val count = 8 + rounds * 4
         for (i in 0 until count) {
-            val a = (i * (360f / count)) + tick * 12f
+            val a = (i * (360f / count)) + tick * 10f
             val rad = Math.toRadians(a.toDouble())
-            val wobble = sin(tick * 2f + i) * 9f
-            val bx = cx + ((radius * 0.9f + wobble) * cos(rad)).toFloat()
-            val by = cy + ((radius * 0.9f + wobble) * sin(rad)).toFloat()
-            canvas.drawCircle(bx, by, 6f + (i % 3) * 3f, fillPaint)
+            val drip = sin(tick * 2.4f + i * 0.9f) * 14f
+            val bx = cx + ((radius * 0.88f + drip) * cos(rad)).toFloat()
+            val by = cy + ((radius * 0.88f + drip) * sin(rad)).toFloat()
+            canvas.drawCircle(bx, by, 5f + (i % 4) * 3f, fillPaint)
         }
     }
 
     private fun drawKnowledgeEffects(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
-        ringPaint.color = Color.argb(130 + rounds * 40, Color.red(color), Color.green(color), Color.blue(color))
+        ringPaint.color = Color.argb(150 + rounds * 35, Color.red(color), Color.green(color), Color.blue(color))
         ringPaint.strokeWidth = 3f
-        val path = Path()
-        for (i in 0 until 6) {
-            val angle = Math.toRadians((i * 60 + tick * 14).toDouble())
-            val px = cx + (radius * 0.92f * cos(angle)).toFloat()
-            val py = cy + (radius * 0.92f * sin(angle)).toFloat()
-            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+        for (layer in 0..1) {
+            val path = Path()
+            val dir = if (layer == 0) 1 else -1
+            val scale = if (layer == 0) 0.94f else 0.72f
+            for (i in 0 until 6) {
+                val angle = Math.toRadians((i * 60 + tick * 14 * dir).toDouble())
+                val px = cx + (radius * scale * cos(angle)).toFloat()
+                val py = cy + (radius * scale * sin(angle)).toFloat()
+                if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            path.close()
+            canvas.drawPath(path, ringPaint)
         }
-        path.close()
-        canvas.drawPath(path, ringPaint)
     }
 
     private fun drawDeathEffects(canvas: Canvas, cx: Float, cy: Float, radius: Float) {
-        fillPaint.color = Color.argb(200, 12, 12, 14)
-        fillPaint.maskFilter = BlurMaskFilter(16f, BlurMaskFilter.Blur.NORMAL)
-        for (i in 0 until 8) {
-            val a = Math.toRadians((i * 45 - tick * 16).toDouble())
-            val r = radius * (0.55f + 0.35f * sin(tick + i))
+        fillPaint.color = Color.argb(215, 10, 10, 12)
+        fillPaint.maskFilter = BlurMaskFilter(18f, BlurMaskFilter.Blur.NORMAL)
+        for (i in 0 until 12) {
+            val a = Math.toRadians((i * 30 - tick * 18).toDouble())
+            val r = radius * (0.45f + 0.45f * sin(tick * 1.3f + i))
             val ox = cx + (r * cos(a)).toFloat()
             val oy = cy + (r * sin(a)).toFloat()
-            canvas.drawCircle(ox, oy, 14f, fillPaint)
+            canvas.drawCircle(ox, oy, 12f + (i % 3) * 4f, fillPaint)
         }
     }
 
@@ -226,18 +239,18 @@ class RitualCircleView @JvmOverloads constructor(
             Color.parseColor("#9D4EDD"),
             Color.parseColor("#00F5A0")
         )
-        val arcs = 3 + rounds * 2
+        val arcs = 4 + rounds * 3
         for (i in 0 until arcs) {
             ringPaint.color = chaosColors[(i + tick.toInt()) % chaosColors.size]
             ringPaint.strokeWidth = 4f
             val startA = Random.nextFloat() * 360f
             val p = Path()
             val a1 = Math.toRadians(startA.toDouble())
-            val a2 = Math.toRadians((startA + 38).toDouble())
-            p.moveTo(cx + (radius * 0.55f * cos(a1)).toFloat(), cy + (radius * 0.55f * sin(a1)).toFloat())
+            val a2 = Math.toRadians((startA + 42).toDouble())
+            p.moveTo(cx + (radius * 0.45f * cos(a1)).toFloat(), cy + (radius * 0.45f * sin(a1)).toFloat())
             p.lineTo(
-                cx + (radius * 0.82f * cos((a1 + a2) / 2)).toFloat() + Random.nextInt(-16, 16),
-                cy + (radius * 0.82f * sin((a1 + a2) / 2)).toFloat() + Random.nextInt(-16, 16)
+                cx + (radius * 0.72f * cos((a1 + a2) / 2)).toFloat() + Random.nextInt(-22, 22),
+                cy + (radius * 0.72f * sin((a1 + a2) / 2)).toFloat() + Random.nextInt(-22, 22)
             )
             p.lineTo(cx + (radius * 0.98f * cos(a2)).toFloat(), cy + (radius * 0.98f * sin(a2)).toFloat())
             canvas.drawPath(p, ringPaint)
@@ -245,9 +258,11 @@ class RitualCircleView @JvmOverloads constructor(
     }
 
     private fun drawFearEffects(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
-        fillPaint.color = Color.argb(48 + rounds * 20, Color.red(color), Color.green(color), Color.blue(color))
-        fillPaint.maskFilter = BlurMaskFilter(36f, BlurMaskFilter.Blur.NORMAL)
-        val pulse = 0.72f + 0.2f * sin(tick * 1.6f)
-        canvas.drawCircle(cx, cy, radius * pulse, fillPaint)
+        fillPaint.color = Color.argb(42 + rounds * 20, Color.red(color), Color.green(color), Color.blue(color))
+        fillPaint.maskFilter = BlurMaskFilter(38f, BlurMaskFilter.Blur.NORMAL)
+        val pulse1 = 0.65f + 0.25f * sin(tick * 1.5f)
+        val pulse2 = 0.85f + 0.15f * cos(tick * 1.2f)
+        canvas.drawCircle(cx, cy, radius * pulse1, fillPaint)
+        canvas.drawCircle(cx, cy, radius * pulse2, fillPaint)
     }
 }

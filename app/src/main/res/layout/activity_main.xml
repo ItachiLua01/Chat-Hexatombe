@@ -89,6 +89,72 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- BARRA SUPERIOR COM BOTÃO DO CHAT WEB -->
+    <LinearLayout
+        android:id="@+id/topHeaderBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#120404"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/macabra"
+            android:text="HEXATOMBE"
+            android:textColor="#FF2A2A"
+            android:textSize="22sp" />
+
+        <Button
+            android:id="@+id/btnOpenWebChat"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:backgroundTint="#8B0000"
+            android:paddingHorizontal="12dp"
+            android:text="Abrir Chat"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- WEBVIEW FULLSCREEN PARA O CHAT DA SALA -->
+    <LinearLayout
+        android:id="@+id/webChatContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#140404"
+            android:gravity="center_vertical"
+            android:padding="8dp">
+
+            <Button
+                android:id="@+id/btnCloseWebChat"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:backgroundTint="#3A0000"
+                android:text="← Voltar ao App"
+                android:textAllCaps="false"
+                android:textColor="#F5E6E6"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <WebView
+            android:id="@+id/webChatView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
     <!-- ÁREA PRINCIPAL COM ABAS -->
     <FrameLayout
         android:id="@+id/mainTabsRoot"
@@ -488,6 +554,44 @@
                             android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+                <!-- ABA BASE (PÁGINAS 16-17) -->
+        <ScrollView
+            android:id="@+id/tabBase"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="GESTÃO DA BASE"
+                    android:textColor="#FF4D4D"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="Melhorias conhecidas e descobertas na arena"
+                    android:textColor="#D98A8A"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/llBaseContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 

@@ -9,7 +9,15 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.RenderEffect
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.Shader
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
@@ -47,6 +55,13 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tabArquivo: ScrollView
     private lateinit var tabRecursos: ScrollView
+    private lateinit var tabBase: ScrollView
+    private lateinit var llBaseContainer: LinearLayout
+    private lateinit var topHeaderBar: LinearLayout
+    private lateinit var webChatContainer: LinearLayout
+    private lateinit var webChatView: WebView
+    private var activeAudioUrl: String? = null
+    private val baseItemsState = mutableMapOf<String, Pair<Boolean, Boolean>>()
     private lateinit var tabRituais: ScrollView
     private lateinit var tabLua: ScrollView
 
@@ -94,6 +109,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val baseReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val raw = intent?.getStringExtra("base_json") ?: return
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    baseItemsState[o.optString("id")] = Pair(
+                        o.optBoolean("built", false),
+                        o.optBoolean("discovered", true)
+                    )
+                }
+                renderBaseTab()
+            } catch (_: Exception) {}
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -106,6 +138,11 @@ class MainActivity : AppCompatActivity() {
 
         tabArquivo = findViewById(R.id.tabArquivo)
         tabRecursos = findViewById(R.id.tabRecursos)
+        tabBase = findViewById(R.id.tabBase)
+        llBaseContainer = findViewById(R.id.llBaseContainer)
+        topHeaderBar = findViewById(R.id.topHeaderBar)
+        webChatContainer = findViewById(R.id.webChatContainer)
+        webChatView = findViewById(R.id.webChatView)
         tabRituais = findViewById(R.id.tabRituais)
         tabLua = findViewById(R.id.tabLua)
 
@@ -147,6 +184,8 @@ class MainActivity : AppCompatActivity() {
         setupResources()
         setupRituals()
         setupLuaControls()
+        setupWebChat()
+        renderBaseTab()
 
         val prefs = getSharedPreferences("hexatombe_prefs", MODE_PRIVATE)
         currentServer = prefs.getString("server_url", "") ?: ""
@@ -163,10 +202,13 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val filter = IntentFilter(HexatombeOverlayService.BROADCAST_DOSSIER_UPDATED)
+        val baseFilter = IntentFilter(HexatombeOverlayService.BROADCAST_BASE_UPDATED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(dossierReceiver, filter, RECEIVER_NOT_EXPORTED)
+            registerReceiver(baseReceiver, baseFilter, RECEIVER_NOT_EXPORTED)
         } else {
             registerReceiver(dossierReceiver, filter)
+            registerReceiver(baseReceiver, baseFilter)
         }
     }
 
@@ -174,6 +216,7 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         try {
             unregisterReceiver(dossierReceiver)
+            unregisterReceiver(baseReceiver)
         } catch (_: Exception) {
         }
         mediaPlayer?.release()
@@ -250,6 +293,8 @@ class MainActivity : AppCompatActivity() {
                 .apply()
             currentUser = ""
             mainTabsRoot.visibility = View.GONE
+            topHeaderBar.visibility = View.GONE
+            webChatContainer.visibility = View.GONE
             bottomNav.visibility = View.GONE
             loginContainer.visibility = View.VISIBLE
         }
@@ -257,6 +302,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun enterMainApp(room: String) {
         loginContainer.visibility = View.GONE
+        topHeaderBar.visibility = View.VISIBLE
         mainTabsRoot.visibility = View.VISIBLE
         bottomNav.visibility = View.VISIBLE
         etServerUrl.setText(currentServer)
@@ -279,6 +325,7 @@ class MainActivity : AppCompatActivity() {
         currentTabId = tabId
         tabArquivo.visibility = if (tabId == R.id.nav_arquivo) View.VISIBLE else View.GONE
         tabRecursos.visibility = if (tabId == R.id.nav_recursos) View.VISIBLE else View.GONE
+        tabBase.visibility = if (tabId == R.id.nav_base) View.VISIBLE else View.GONE
         tabRituais.visibility = if (tabId == R.id.nav_rituais) View.VISIBLE else View.GONE
         tabLua.visibility = if (tabId == R.id.nav_lua) View.VISIBLE else View.GONE
     }
@@ -328,10 +375,11 @@ class MainActivity : AppCompatActivity() {
     private fun applyPlayerJson(p: JSONObject) {
         tvDossierCharName.text = p.optString("characterName", currentUser)
         val censored = p.optBoolean("storyCensored", false)
-        tvDossierStory.text = if (censored) {
-            "[REGISTRO CENSURADO PELA ORDEM]"
+        if (censored) {
+            tvDossierStory.text = "[REGISTRO CENSURADO PELA ORDEM]"
         } else {
-            p.optString("story", "Sem registros.")
+            val rawStory = p.optString("story", "Sem registros.")
+            tvDossierStory.text = formatPartialCensorship(rawStory)
         }
 
         // Fotos
@@ -397,25 +445,66 @@ class MainActivity : AppCompatActivity() {
             val fullUrl = if (rawUrl.startsWith("http")) rawUrl else "$currentServer$rawUrl"
             val locked = au.optBoolean("locked", false)
 
-            val btn = Button(this).apply {
-                text = if (locked) "🔒 $title (Bloqueado pelo Mestre)" else "▶ Reproduzir: $title"
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = 10
+                layoutParams = lp
+            }
+            val btnPlay = Button(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                text = if (locked) "🔒 $title (Bloqueado)" else "▶ $title"
                 isEnabled = !locked
                 setBackgroundColor(Color.parseColor(if (locked) "#261212" else "#7A1111"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
                     try {
-                        mediaPlayer?.release()
-                        mediaPlayer = MediaPlayer().apply {
-                            setDataSource(fullUrl)
-                            prepareAsync()
-                            setOnPreparedListener { start() }
+                        if (activeAudioUrl == fullUrl && mediaPlayer?.isPlaying == true) {
+                            mediaPlayer?.pause()
+                            text = "▶ Continuar: $title"
+                        } else if (activeAudioUrl == fullUrl && mediaPlayer != null) {
+                            mediaPlayer?.start()
+                            text = "⏸ Pausar: $title"
+                        } else {
+                            mediaPlayer?.release()
+                            activeAudioUrl = fullUrl
+                            mediaPlayer = MediaPlayer().apply {
+                                setDataSource(fullUrl)
+                                prepareAsync()
+                                setOnPreparedListener {
+                                    start()
+                                    text = "⏸ Pausar: $title"
+                                }
+                                setOnCompletionListener {
+                                    text = "▶ $title"
+                                    activeAudioUrl = null
+                                }
+                            }
                         }
                     } catch (_: Exception) {
                         Toast.makeText(this@MainActivity, "Erro ao tocar áudio.", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            llAudiosContainer.addView(btn)
+            val btnStop = Button(this).apply {
+                text = "⏹"
+                isEnabled = !locked
+                setBackgroundColor(Color.parseColor("#300808"))
+                setTextColor(Color.WHITE)
+                setOnClickListener {
+                    mediaPlayer?.stop()
+                    mediaPlayer?.release()
+                    mediaPlayer = null
+                    activeAudioUrl = null
+                    btnPlay.text = "▶ $title"
+                }
+            }
+            row.addView(btnPlay)
+            if (!locked) row.addView(btnStop)
+            llAudiosContainer.addView(row)
         }
 
         // Recursos
@@ -666,6 +755,8 @@ class MainActivity : AppCompatActivity() {
                         "Medo" -> RitualElement.MEDO
                         else -> RitualElement.SANGUE
                     }
+                    val sym = r.optString("symbolDrawable", "")
+                    ritualCircleView.setSymbolDrawable(sym)
                     ritualCircleView.ritualName = name
                     ritualCircleView.rounds = 0
                     tvSelectedRitual.text = "$name · [$elem]"
@@ -748,6 +839,148 @@ class MainActivity : AppCompatActivity() {
                 action = HexatombeOverlayService.ACTION_TEST_MACABRA
             }
             ContextCompat.startForegroundService(this, intent)
+        }
+    }
+
+    private fun formatPartialCensorship(raw: String): CharSequence {
+        val sb = SpannableStringBuilder()
+        val regex = Regex("\\|\\|(.*?)\\|\\|")
+        var lastIdx = 0
+        for (match in regex.findAll(raw)) {
+            sb.append(raw.substring(lastIdx, match.range.first))
+            val start = sb.length
+            val hidden = match.groupValues[1]
+            sb.append(" " + "█".repeat(hidden.length.coerceIn(4, 16)) + " ")
+            val end = sb.length
+            sb.setSpan(BackgroundColorSpan(Color.BLACK), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(Color.BLACK), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            lastIdx = match.range.last + 1
+        }
+        if (lastIdx < raw.length) sb.append(raw.substring(lastIdx))
+        return sb
+    }
+
+    private fun setupWebChat() {
+        webChatView.settings.javaScriptEnabled = true
+        webChatView.settings.domStorageEnabled = true
+        webChatView.settings.mediaPlaybackRequiresUserGesture = false
+        webChatView.webViewClient = WebViewClient()
+
+        findViewById<Button>(R.id.btnOpenWebChat).setOnClickListener {
+            val room = etRoom.text.toString().trim().ifEmpty { "intencao" }
+            if (currentServer.isEmpty()) {
+                Toast.makeText(this, "Servidor não configurado.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            webChatView.loadUrl("$currentServer/$room")
+            topHeaderBar.visibility = View.GONE
+            mainTabsRoot.visibility = View.GONE
+            bottomNav.visibility = View.GONE
+            webChatContainer.visibility = View.VISIBLE
+        }
+
+        findViewById<Button>(R.id.btnCloseWebChat).setOnClickListener {
+            webChatContainer.visibility = View.GONE
+            topHeaderBar.visibility = View.VISIBLE
+            mainTabsRoot.visibility = View.VISIBLE
+            bottomNav.visibility = View.VISIBLE
+        }
+    }
+
+    private fun renderBaseTab() {
+        llBaseContainer.removeAllViews()
+        data class BaseItem(
+            val id: String,
+            val name: String,
+            val cost: String,
+            val benefit: String,
+            val drawableRes: Int,
+            val secret: Boolean
+        )
+        val items = listOf(
+            BaseItem("limpeza", "Limpeza da base", "0 sucata", "Obrigatório para liberar outras melhorias.", R.drawable.hexatombe_sigil, false),
+            BaseItem("filtro_agua", "Filtro de água", "1 sucata", "Fornece 6 águas por dia.", R.drawable.base_filtro_agua, false),
+            BaseItem("geladeira", "Geladeira", "1 sucata", "Fornece 6 comidas por dia.", R.drawable.base_geladeira, false),
+            BaseItem("camas", "Camas", "1 sucata", "Melhora descanso de precário para normal.", R.drawable.base_camas, false),
+            BaseItem("casa_arvore", "Casa na árvore", "2 sucata", "1 pergunta sobre o estado do Hexatombe/dia.", R.drawable.base_casa_arvore, false),
+            BaseItem("defesas", "Defesas externas", "1 sucata", "+2 em Iniciativa, Luta, Pontaria e Defesa na base.", R.drawable.base_defesas, false),
+            BaseItem("academia", "Academia", "1 sucata", "Bônus de exercitar-se muda para +2d6.", R.drawable.base_academia, false),
+            BaseItem("enfermaria", "Enfermaria improvisada", "Materiais", "Dormir sempre tem cuidados prolongados.", R.drawable.base_enfermaria, true),
+            BaseItem("biblioteca", "Biblioteca do Pomba", "Documentos", "Pomba revela infos ou bônus de ler +2d6.", R.drawable.base_biblioteca, true),
+            BaseItem("sala_musica", "Sala de música", "Psikolera", "+2 Agi/Pre e -2 For/Vig após dançar.", R.drawable.base_sala_musica, true),
+            BaseItem("adega_vinho", "Adega de vinho", "Vampiros", "+2 For/Vig e -2 Int/Pre após beber.", R.drawable.base_adega_vinho, true),
+            BaseItem("garagem", "Garagem", "Couraças", "Permite guardar o carro dos Couraças.", R.drawable.base_garagem, true)
+        )
+
+        for (item in items) {
+            val state = baseItemsState[item.id]
+            val built = state?.first ?: false
+            val discovered = state?.second ?: !item.secret
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_card_dark)
+                setPadding(16, 14, 16, 14)
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = 12
+                layoutParams = lp
+            }
+
+            val iconFrame = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(110, 110)
+            }
+            val iv = ImageView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(110, 110)
+                setImageResource(item.drawableRes)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                if (!discovered) {
+                    colorFilter = PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN)
+                    alpha = 0.28f
+                }
+            }
+            iconFrame.addView(iv)
+            if (!discovered) {
+                val q = TextView(this).apply {
+                    text = "?"
+                    setTextColor(Color.parseColor("#FF4D4D"))
+                    textSize = 28f
+                    gravity = Gravity.CENTER
+                    layoutParams = FrameLayout.LayoutParams(110, 110)
+                }
+                iconFrame.addView(q)
+            }
+
+            val info = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = 14
+                }
+            }
+            val tvTitle = TextView(this).apply {
+                text = if (discovered) "${item.name} (${item.cost})" else "Melhoria Desconhecida (?)"
+                setTextColor(Color.parseColor(if (built) "#7DFF9B" else "#FF6B6B"))
+                textSize = 15f
+            }
+            val tvDesc = TextView(this).apply {
+                text = if (discovered) {
+                    val statusTag = if (built) "[CONSTRUÍDA] " else "[NÃO CONSTRUÍDA] "
+                    statusTag + item.benefit
+                } else {
+                    "Ainda não descoberta na arena."
+                }
+                setTextColor(Color.parseColor("#D8C8C8"))
+                textSize = 12f
+            }
+            info.addView(tvTitle)
+            info.addView(tvDesc)
+
+            row.addView(iconFrame)
+            row.addView(info)
+            llBaseContainer.addView(row)
         }
     }
 }

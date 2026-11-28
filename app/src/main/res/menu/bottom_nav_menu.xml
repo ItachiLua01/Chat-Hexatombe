@@ -9,6 +9,10 @@
         android:icon="@android:drawable/ic_menu_compass"
         android:title="Recursos" />
     <item
+        android:id="@+id/nav_base"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        android:title="Base" />
+    <item
         android:id="@+id/nav_rituais"
         android:icon="@android:drawable/ic_menu_edit"
         android:title="Rituais" />
