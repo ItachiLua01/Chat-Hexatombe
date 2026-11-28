@@ -113,7 +113,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="#E6D5B8"
+                    android:background="@drawable/bg_card_parchment"
                     android:orientation="vertical"
                     android:padding="18dp">
 
@@ -261,7 +261,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="#1A0505"
+                    android:background="@drawable/bg_card_dark"
                     android:gravity="center_vertical"
                     android:padding="12dp">
 
@@ -312,7 +312,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#1A0505"
+                    android:background="@drawable/bg_card_dark"
                     android:gravity="center_vertical"
                     android:padding="12dp">
 
@@ -331,7 +331,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sem consumir: -10 PE máx no dia seguinte"
+                            android:text="Sem consumir: -10 PD máx no dia seguinte"
                             android:textColor="#B0B0B0"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -363,7 +363,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#1A0505"
+                    android:background="@drawable/bg_card_dark"
                     android:gravity="center_vertical"
                     android:padding="12dp">
 
@@ -414,7 +414,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:background="#220606"
+                    android:background="@drawable/bg_card_dark"
                     android:orientation="vertical"
                     android:padding="14dp">
 
@@ -565,6 +565,15 @@
                             android:textSize="12sp" />
                     </LinearLayout>
                 </HorizontalScrollView>
+
+                <TextView
+                    android:id="@+id/tvSelectedRitual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Elemento: Sangue (selecione um ritual abaixo)"
+                    android:textColor="#FFD6D6"
+                    android:textSize="13sp" />
 
                 <com.hexatombe.lua.RitualCircleView
                     android:id="@+id/ritualCircleView"

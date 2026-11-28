@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
 
     // Rituais
     private lateinit var ritualCircleView: RitualCircleView
+    private lateinit var tvSelectedRitual: TextView
     private lateinit var llRitualsList: LinearLayout
     private val allRituals = mutableListOf<JSONObject>()
 
@@ -124,6 +125,7 @@ class MainActivity : AppCompatActivity() {
         tvSurvivalStatus = findViewById(R.id.tvSurvivalStatus)
 
         ritualCircleView = findViewById(R.id.ritualCircleView)
+        tvSelectedRitual = findViewById(R.id.tvSelectedRitual)
         llRitualsList = findViewById(R.id.llRitualsList)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -488,18 +490,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnRecoverDay).setOnClickListener {
-            if (pvPenalty > 0 && water > 0) {
-                water--
-                pvPenalty = (pvPenalty - 10).coerceAtLeast(0)
+            if (pvPenalty == 0 && pePenalty == 0 && daysWithoutWater == 0 && daysWithoutFood == 0 && fortitudeFails == 0) {
+                Toast.makeText(this, "Nenhuma penalidade para recuperar.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            if (pePenalty > 0 && food > 0) {
-                food--
-                pePenalty = (pePenalty - 10).coerceAtLeast(0)
+
+            var recoveredAny = false
+            if (pvPenalty > 0) {
+                if (water > 0) {
+                    water--
+                    pvPenalty = (pvPenalty - 10).coerceAtLeast(0)
+                    if (pvPenalty == 0) daysWithoutWater = 0
+                    recoveredAny = true
+                } else {
+                    Toast.makeText(this, "Precisa de 1 Água extra para recuperar PV.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            if (pePenalty > 0) {
+                if (food > 0) {
+                    food--
+                    pePenalty = (pePenalty - 10).coerceAtLeast(0)
+                    if (pePenalty == 0) daysWithoutFood = 0
+                    recoveredAny = true
+                } else {
+                    Toast.makeText(this, "Precisa de 1 Comida extra para recuperar PD.", Toast.LENGTH_SHORT).show()
+                }
             }
             if (pvPenalty == 0 && pePenalty == 0) {
                 daysWithoutWater = 0
                 daysWithoutFood = 0
                 fortitudeFails = 0
+            } else if (recoveredAny) {
+                Toast.makeText(this, "Recuperação aplicada!", Toast.LENGTH_SHORT).show()
             }
             saveAndRefreshResources()
         }
@@ -547,10 +569,10 @@ class MainActivity : AppCompatActivity() {
 
         val lines = mutableListOf<String>()
         if (pvPenalty > 0) {
-            lines.add("• PV Máximos reduzidos em -$pvPenalty (consima 1 água extra no fim do dia seguinte para recuperar).")
+            lines.add("• PV Máximos reduzidos em -$pvPenalty (consuma 1 água extra no fim do dia seguinte para recuperar).")
         }
         if (pePenalty > 0) {
-            lines.add("• PE Máximos reduzidos em -$pePenalty (consima 1 comida extra no fim do dia seguinte para recuperar).")
+            lines.add("• PD Máximos reduzidos em -$pePenalty (consuma 1 comida extra no fim do dia seguinte para recuperar).")
         }
         if (daysWithoutWater > 1 || daysWithoutFood > 1) {
             val dt = 15 + fortitudeFails
@@ -570,18 +592,23 @@ class MainActivity : AppCompatActivity() {
     private fun setupRituals() {
         findViewById<Button>(R.id.btnElemSangue).setOnClickListener {
             ritualCircleView.element = RitualElement.SANGUE
+            tvSelectedRitual.text = "Elemento: Sangue"
         }
         findViewById<Button>(R.id.btnElemConhecimento).setOnClickListener {
             ritualCircleView.element = RitualElement.CONHECIMENTO
+            tvSelectedRitual.text = "Elemento: Conhecimento"
         }
         findViewById<Button>(R.id.btnElemMorte).setOnClickListener {
             ritualCircleView.element = RitualElement.MORTE
+            tvSelectedRitual.text = "Elemento: Morte"
         }
         findViewById<Button>(R.id.btnElemEnergia).setOnClickListener {
             ritualCircleView.element = RitualElement.ENERGIA
+            tvSelectedRitual.text = "Elemento: Energia"
         }
         findViewById<Button>(R.id.btnElemMedo).setOnClickListener {
             ritualCircleView.element = RitualElement.MEDO
+            tvSelectedRitual.text = "Elemento: Medo"
         }
 
         findViewById<Button>(R.id.btnAddRound).setOnClickListener {
@@ -623,7 +650,7 @@ class MainActivity : AppCompatActivity() {
 
             val box = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundColor(Color.parseColor("#180606"))
+                setBackgroundResource(R.drawable.bg_card_dark)
                 setPadding(20, 16, 20, 16)
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -639,7 +666,9 @@ class MainActivity : AppCompatActivity() {
                         "Medo" -> RitualElement.MEDO
                         else -> RitualElement.SANGUE
                     }
+                    ritualCircleView.ritualName = name
                     ritualCircleView.rounds = 0
+                    tvSelectedRitual.text = "$name · [$elem]"
                     Toast.makeText(this@MainActivity, "$name ($elem) carregado!", Toast.LENGTH_SHORT).show()
                 }
             }
