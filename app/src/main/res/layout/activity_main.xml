@@ -1,96 +1,729 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0A0000"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- TELA DE LOGIN DO JOGADOR -->
+    <ScrollView
+        android:id="@+id/loginContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <ImageView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:contentDescription="Hexatombe"
+                android:src="@drawable/hexatombe_sigil" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/macabra"
+                android:text="HEXATOMBE"
+                android:textColor="#FF2A2A"
+                android:textSize="36sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:text="Acesso do Receptáculo"
+                android:textColor="#D98A8A"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etLoginServer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#C41E3A"
+                android:hint="URL do servidor (ex: https://seu-app.onrender.com)"
+                android:inputType="textUri"
+                android:padding="12dp"
+                android:textColor="#F5E6E6"
+                android:textColorHint="#7A4444" />
+
+            <EditText
+                android:id="@+id/etLoginUser"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#C41E3A"
+                android:hint="Usuário"
+                android:inputType="text"
+                android:padding="12dp"
+                android:textColor="#F5E6E6"
+                android:textColorHint="#7A4444" />
+
+            <EditText
+                android:id="@+id/etLoginPass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#C41E3A"
+                android:hint="Senha"
+                android:inputType="textPassword"
+                android:padding="12dp"
+                android:textColor="#F5E6E6"
+                android:textColorHint="#7A4444" />
+
+            <Button
+                android:id="@+id/btnPlayerLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:backgroundTint="#C41E3A"
+                android:text="Entrar"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ÁREA PRINCIPAL COM ABAS -->
+    <FrameLayout
+        android:id="@+id/mainTabsRoot"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <!-- ABA 1: ARQUIVO PESSOAL DO JOGADOR (ESTILO PÁGINA ANTIGA) -->
+        <ScrollView
+            android:id="@+id/tabArquivo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#120806"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#E6D5B8"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:alpha="0.85"
+                            android:contentDescription="Estigma"
+                            android:src="@drawable/estigma_1"
+                            app:tint="#5A0B0B" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvDossierCharName"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Receptáculo"
+                                android:textColor="#2A120D"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="ARQUIVO PESSOAL · ORDO REALITAS"
+                                android:textColor="#6B2C24"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <Button
+                            android:id="@+id/btnRefreshDossier"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:backgroundTint="#5A0B0B"
+                            android:text="Atualizar"
+                            android:textColor="#F5E6E6"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#8C6D4E" />
+
+                    <TextView
+                        android:id="@+id/tvDossierStory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingMultiplier="1.3"
+                        android:text="Sem registros."
+                        android:textColor="#2A1812"
+                        android:textSize="15sp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="REGISTROS VISUAIS"
+                    android:textColor="#D98A8A"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/llPhotosContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="GRAVAÇÕES DE ÁUDIO"
+                    android:textColor="#D98A8A"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/llAudiosContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/btnLogoutPlayer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:backgroundTint="#240808"
+                    android:text="Trocar de Jogador"
+                    android:textColor="#D98A8A" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ABA 2: GESTÃO DE RECURSOS -->
+        <ScrollView
+            android:id="@+id/tabRecursos"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="GESTÃO DE RECURSOS"
+                    android:textColor="#FF4D4D"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvTotalSpaces"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="Espaços ocupados: 2 (Categoria 0)"
+                    android:textColor="#D98A8A"
+                    android:textSize="13sp" />
+
+                <!-- ÁGUA -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="#1A0505"
+                    android:gravity="center_vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Água (1 espaço · Cat. 0)"
+                            android:textColor="#80D8FF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sem consumir: -10 PV máx no dia seguinte"
+                            android:textColor="#B0B0B0"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnWaterMinus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#3A0000"
+                        android:text="-" />
+                    <TextView
+                        android:id="@+id/tvWaterCount"
+                        android:layout_width="36dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp" />
+                    <Button
+                        android:id="@+id/btnWaterPlus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#C41E3A"
+                        android:text="+" />
+                </LinearLayout>
+
+                <!-- COMIDA -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="#1A0505"
+                    android:gravity="center_vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Comida (1 espaço · Cat. 0)"
+                            android:textColor="#FFD180"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sem consumir: -10 PE máx no dia seguinte"
+                            android:textColor="#B0B0B0"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnFoodMinus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#3A0000"
+                        android:text="-" />
+                    <TextView
+                        android:id="@+id/tvFoodCount"
+                        android:layout_width="36dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="1"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp" />
+                    <Button
+                        android:id="@+id/btnFoodPlus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#C41E3A"
+                        android:text="+" />
+                </LinearLayout>
+
+                <!-- SUCATA -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="#1A0505"
+                    android:gravity="center_vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sucata (1 espaço · Cat. 0)"
+                            android:textColor="#CFD8DC"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Madeira, chapas, fios, gasolina para a base"
+                            android:textColor="#B0B0B0"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnScrapMinus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#3A0000"
+                        android:text="-" />
+                    <TextView
+                        android:id="@+id/tvScrapCount"
+                        android:layout_width="36dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="0"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp" />
+                    <Button
+                        android:id="@+id/btnScrapPlus"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:backgroundTint="#C41E3A"
+                        android:text="+" />
+                </LinearLayout>
+
+                <!-- CONTROLE DE SOBREVIVÊNCIA & PENALIDADES -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="#220606"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SOBREVIVÊNCIA &amp; CONDIÇÕES"
+                        android:textColor="#FF6B6B"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSurvivalStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingMultiplier="1.25"
+                        android:text="Sem penalidades ativas."
+                        android:textColor="#F5E6E6"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnEndDayConsume"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="#2E5930"
+                            android:text="Consumir Dia (1 Água + 1 Comida)"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/btnEndDayStarve"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:backgroundTint="#7A1111"
+                            android:text="Passar Dia Sem Consumir"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnFailFortitude"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="#520000"
+                            android:text="+1 Falha Fortitude"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/btnRecoverDay"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:backgroundTint="#333333"
+                            android:text="Recuperar (+1 Extra)"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ABA 3: CONJURAÇÃO COMPLEXA & RITUAIS -->
+        <ScrollView
+            android:id="@+id/tabRituais"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="16dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CONJURAÇÃO COMPLEXA"
+                    android:textColor="#FF4D4D"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnElemSangue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="#8B0000"
+                            android:text="Sangue"
+                            android:textSize="12sp" />
+                        <Button
+                            android:id="@+id/btnElemConhecimento"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="#9E7B12"
+                            android:text="Conhecimento"
+                            android:textSize="12sp" />
+                        <Button
+                            android:id="@+id/btnElemMorte"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="#222222"
+                            android:text="Morte"
+                            android:textSize="12sp" />
+                        <Button
+                            android:id="@+id/btnElemEnergia"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="#6A1B9A"
+                            android:text="Energia"
+                            android:textSize="12sp" />
+                        <Button
+                            android:id="@+id/btnElemMedo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:backgroundTint="#006064"
+                            android:text="Medo"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <com.hexatombe.lua.RitualCircleView
+                    android:id="@+id/ritualCircleView"
+                    android:layout_width="230dp"
+                    android:layout_height="230dp"
+                    android:layout_marginTop="12dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnAddRound"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#C41E3A"
+                        android:text="+1 Rodada" />
+
+                    <Button
+                        android:id="@+id/btnResetRound"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:backgroundTint="#2B0B0B"
+                        android:text="Resetar" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/etSearchRitual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="#C41E3A"
+                    android:hint="Buscar ritual (ex: Descarnar, Esfolar)..."
+                    android:inputType="text"
+                    android:padding="10dp"
+                    android:textColor="#F5E6E6"
+                    android:textColorHint="#7A4444" />
+
+                <LinearLayout
+                    android:id="@+id/llRitualsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ABA 4: LUA (PROTEGIDA POR LUNA / BANHODESANGUE) -->
+        <ScrollView
+            android:id="@+id/tabLua"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/macabra"
+                    android:text="LUA DE SANGUE"
+                    android:textColor="#FF2A2A"
+                    android:textSize="32sp" />
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="20dp"
+                    android:text="Vínculo em segundo plano: INATIVO"
+                    android:textColor="#D98A8A"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etServerUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="#C41E3A"
+                    android:hint="URL do servidor"
+                    android:inputType="textUri"
+                    android:padding="12dp"
+                    android:textColor="#F5E6E6"
+                    android:textColorHint="#7A4444" />
+
+                <EditText
+                    android:id="@+id/etRoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:backgroundTint="#C41E3A"
+                    android:hint="Sala"
+                    android:inputType="text"
+                    android:padding="12dp"
+                    android:text="intencao"
+                    android:textColor="#F5E6E6"
+                    android:textColorHint="#7A4444" />
+
+                <Button
+                    android:id="@+id/btnOverlayPerm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:backgroundTint="#3A0000"
+                    android:text="1. Permitir Exibir Sobre Outros Apps" />
+
+                <Button
+                    android:id="@+id/btnStartService"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="#C41E3A"
+                    android:text="2. Iniciar Vínculo em Segundo Plano" />
+
+                <Button
+                    android:id="@+id/btnStopService"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:backgroundTint="#1F0808"
+                    android:text="Parar Serviço" />
+
+                <Button
+                    android:id="@+id/btnTestOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="#520000"
+                    android:text="Testar Lua de Sangue (6 → 5)" />
+
+                <Button
+                    android:id="@+id/btnTestMacabra"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#3A0808"
+                    android:text="Testar Texto Neon MACABRA" />
+            </LinearLayout>
+        </ScrollView>
+
+    </FrameLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:background="#140404"
+        android:visibility="gone"
+        app:itemIconTint="#FF4D4D"
+        app:itemTextColor="#F5E6E6"
+        app:menu="@menu/bottom_nav_menu" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/macabra"
-            android:letterSpacing="0.08"
-            android:text="HEXATOMBE"
-            android:textColor="#FF2A2A"
-            android:textSize="38sp" />
-
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="24dp"
-            android:text="Vínculo em segundo plano: INATIVO"
-            android:textColor="#D98A8A"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/etServerUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#C41E3A"
-            android:hint="URL do servidor (ex: https://seu-app.onrender.com)"
-            android:inputType="textUri"
-            android:padding="12dp"
-            android:textColor="#F5E6E6"
-            android:textColorHint="#7A4444" />
-
-        <EditText
-            android:id="@+id/etRoom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#C41E3A"
-            android:hint="Sala (ex: juan)"
-            android:inputType="text"
-            android:padding="12dp"
-            android:text="intencao"
-            android:textColor="#F5E6E6"
-            android:textColorHint="#7A4444" />
-
-        <Button
-            android:id="@+id/btnOverlayPerm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:backgroundTint="#3A0000"
-            android:text="1. Permitir Exibir Sobre Outros Apps"
-            android:textColor="#F5E6E6" />
-
-        <Button
-            android:id="@+id/btnStartService"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#C41E3A"
-            android:text="2. Iniciar Vínculo em Segundo Plano"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/btnStopService"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#1F0808"
-            android:text="Parar Serviço"
-            android:textColor="#D98A8A" />
-
-        <Button
-            android:id="@+id/btnTestOverlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="#520000"
-            android:text="Testar Lua de Sangue Agora (6 → 5)"
-            android:textColor="#FFD6D6" />
-
-    </LinearLayout>
-</ScrollView>
+</LinearLayout>

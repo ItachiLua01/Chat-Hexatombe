@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_arquivo"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Arquivo" />
+    <item
+        android:id="@+id/nav_recursos"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="Recursos" />
+    <item
+        android:id="@+id/nav_rituais"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="Rituais" />
+    <item
+        android:id="@+id/nav_lua"
+        android:icon="@android:drawable/ic_lock_idle_alarm"
+        android:title="Lua" />
+</menu>

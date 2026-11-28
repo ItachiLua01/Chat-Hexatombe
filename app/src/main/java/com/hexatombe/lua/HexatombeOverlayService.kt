@@ -14,10 +14,12 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.res.ResourcesCompat
@@ -30,6 +32,8 @@ class HexatombeOverlayService : Service() {
     companion object {
         const val ACTION_START = "com.hexatombe.lua.START"
         const val ACTION_TEST_OVERLAY = "com.hexatombe.lua.TEST"
+        const val ACTION_TEST_MACABRA = "com.hexatombe.lua.TEST_MACABRA"
+        const val BROADCAST_DOSSIER_UPDATED = "com.hexatombe.lua.DOSSIER_UPDATED"
         const val EXTRA_SERVER_URL = "server_url"
         const val EXTRA_ROOM = "room"
         private const val CHANNEL_ID = "hexatombe_lua_channel"
@@ -52,6 +56,9 @@ class HexatombeOverlayService : Service() {
         when (intent?.action) {
             ACTION_TEST_OVERLAY -> {
                 mainHandler.post { showBloodMoonOverlay("6", "5") }
+            }
+            ACTION_TEST_MACABRA -> {
+                mainHandler.post { showMacabraTextOverlay("OBEDEÇA") }
             }
             ACTION_START -> {
                 val url = intent.getStringExtra(EXTRA_SERVER_URL) ?: ""
@@ -89,10 +96,110 @@ class HexatombeOverlayService : Service() {
                 }
             }
 
+            s.on("macabraText") { args ->
+                if (args.isNotEmpty()) {
+                    val data = args[0] as? JSONObject
+                    val txt = data?.optString("text", "") ?: ""
+                    if (txt.isNotEmpty()) {
+                        mainHandler.post {
+                            showMacabraTextOverlay(txt)
+                        }
+                    }
+                }
+            }
+
+            s.on("dossierUpdated") {
+                sendBroadcast(Intent(BROADCAST_DOSSIER_UPDATED).setPackage(packageName))
+            }
+
             s.connect()
             socket = s
         } catch (_: Exception) {
         }
+    }
+
+    private fun createOverlayLayoutParams(): WindowManager.LayoutParams {
+        val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        return WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            layoutType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_FULLSCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.CENTER
+        }
+    }
+
+    private fun showMacabraTextOverlay(message: String) {
+        removeOverlayImmediately()
+
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#B8000000"))
+        }
+
+        val tv = TextView(this).apply {
+            text = message
+            typeface = ResourcesCompat.getFont(this@HexatombeOverlayService, R.font.macabra)
+            setTextColor(Color.parseColor("#FF1E1E"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 50f)
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+            setShadowLayer(36f, 0f, 0f, Color.parseColor("#FF0000"))
+        }
+
+        val tvParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        )
+        root.addView(tv, tvParams)
+
+        root.alpha = 0f
+        windowManager.addView(root, createOverlayLayoutParams())
+        currentOverlay = root
+
+        root.animate().alpha(1f).setDuration(450).start()
+
+        val shakeX = ObjectAnimator.ofFloat(
+            tv,
+            "translationX",
+            0f, -6f, 8f, -8f, 6f, -4f, 5f, 0f
+        ).apply {
+            duration = 550
+            repeatCount = 4
+        }
+        val shakeY = ObjectAnimator.ofFloat(
+            tv,
+            "translationY",
+            0f, 5f, -6f, 4f, -5f, 4f, 0f
+        ).apply {
+            duration = 550
+            repeatCount = 4
+        }
+        AnimatorSet().apply {
+            playTogether(shakeX, shakeY)
+            start()
+        }
+
+        mainHandler.postDelayed({
+            if (currentOverlay != root) return@postDelayed
+            root.animate()
+                .alpha(0f)
+                .setDuration(700)
+                .withEndAction { removeOverlayImmediately() }
+                .start()
+        }, 3800)
     }
 
     private fun showBloodMoonOverlay(fromNum: String, toNum: String) {
@@ -106,34 +213,12 @@ class HexatombeOverlayService : Service() {
         tvCount.setShadowLayer(34f, 0f, 0f, Color.parseColor("#FF0000"))
         tvCount.text = fromNum
 
-        val layoutType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
-
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            layoutType,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_FULLSCREEN,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
-        }
-
         view.alpha = 0.12f
-        windowManager.addView(view, params)
+        windowManager.addView(view, createOverlayLayoutParams())
         currentOverlay = view
 
-        // 1. Sobe suavemente de opacidade baixa (12%) até 100%
         view.animate().alpha(1f).setDuration(2000).start()
 
-        // 2. Tremor intenso no número antigo
         val shakeX = ObjectAnimator.ofFloat(
             tvCount,
             "translationX",
@@ -156,7 +241,6 @@ class HexatombeOverlayService : Service() {
             start()
         }
 
-        // 3. Transmutação para o novo número após ~1.8s
         mainHandler.postDelayed({
             if (currentOverlay != view) return@postDelayed
 
@@ -185,7 +269,6 @@ class HexatombeOverlayService : Service() {
             }, 150)
         }, 1800)
 
-        // 4. Desaparecer suavemente até sumir
         mainHandler.postDelayed({
             if (currentOverlay != view) return@postDelayed
             view.animate()
@@ -230,7 +313,7 @@ class HexatombeOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Hexatombe Lua de Sangue",
+                "Hexatombe",
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
